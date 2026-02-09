@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROJETOS JORNADAS 2025 – Avaliação de Diárias</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <style>
+        /* * 2. ESTILOS CSS (DESIGN SYSTEM) 
+         */
+        :root {
+            --cor-primaria: #0d47a1;    /* Azul Governo Escuro */
+            --cor-secundaria: #1976d2;  /* Azul Governo Claro */
+            --cor-fundo: #f0f2f5;       /* Cinza neutro */
+            --cor-card: #ffffff;
+            --cor-texto: #333333;
+            --cor-borda: #dee2e6;
+            --sucesso: #2e7d32;
+            --perigo: #c62828;
+            --alerta: #ef6c00;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+            padding-bottom: 60px; /* Espaço footer */
+        }
+
+        /* --- Header --- */
+        .topo-header {
+            background: linear-gradient(90deg, var(--cor-primaria) 0%, var(--cor-secundaria) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            margin-bottom: 30px;
+        }
+
+        .titulo-painel {
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0;
+            color: white;
+            font-size: 1.6rem;
+        }
+
+        .subtitulo-painel {
+            font-weight: 300;
+            opacity: 0.9;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        /* --- Upload Area --- */
+        .upload-container {
+            background: white;
+            border-radius: 12px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 60px auto;
+            border: 2px dashed #b0bec5;
+            transition: all 0.3s;
+        }
+
+        .upload-container:hover {
+            border-color: var(--cor-secundaria);
+            background-color: #fafdff;
+        }
+
+        /* --- KPI Cards --- */
+        .kpi-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            height: 100%;
+            border-left: 5px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .kpi-card:hover { transform: translateY(-5px); }
+        
+        .kpi-azul { border-left-color: var(--cor-primaria); }
+        .kpi-verde { border-left-color: var(--sucesso); }
+        .kpi-laranja { border-left-color: var(--alerta); }
+        .kpi-vermelho { border-left-color: var(--perigo); }
+
+        .kpi-valor {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--cor-texto);
+            margin-top: 5px;
+        }
+        
+        .kpi-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #666;
+            font-weight: 600;
+        }
+
+        /* --- Filtros --- */
+        .filtro-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .form-label-custom {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        /* --- Navegação Tabs --- */
+        .nav-tabs .nav-link {
+            color: #555;
+            font-weight: 600;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 20px;
+            cursor: pointer; /* Garante cursor de clique */
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--cor-secundaria);
+            background-color: rgba(25, 118, 210, 0.05);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--cor-primaria);
+            border-bottom: 3px solid var(--cor-primaria);
+            background-color: transparent;
+        }
+
+        /* --- Containers de Gráficos --- */
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            color: var(--cor-primaria);
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Container com Scroll para o Gráfico de Barras Gigante */
+        .scroll-container {
+            width: 100%;
+            overflow-y: auto;
+            max-height: 700px; /* Altura máxima da janela de scroll */
+            padding-right: 10px;
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* * ESTILOS ESPECÍFICOS PARA PDF (Técnica de Clonagem)
+         */
+        #pdf-export-container {
+            /* Container invisível que será preenchido apenas na hora do PDF */
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            width: 1200px; /* Largura fixa para A4 */
+            background: white;
+            z-index: -1;
+        }
+        
+        .pdf-page {
+            padding: 40px;
+            background: white;
+            margin-bottom: 20px;
+        }
+
+        .pdf-break {
+            page-break-before: always;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner-border text-primary" style="width: 4rem; height: 4rem;" role="status"></div>
+        <h3 class="mt-3 text-primary">Processando...</h3>
+        <p class="text-muted">Isso pode levar alguns segundos.</p>
+    </div>
+
+    <div class="container" id="tela-upload">
+        <div class="text-center mt-5">
+            <h1 class="text-primary fw-bold">PROJETOS JORNADAS 2025</h1>
+        </div>
+        <div class="upload-container">
+            <i class="fas fa-file-excel fa-4x text-success mb-3"></i>
+            <h3>Importar Base de Dados</h3>
+            <p class="text-muted mb-4">Carregue o arquivo <strong>base_diarias_2025.xlsx</strong> para gerar o painel.</p>
+            <input type="file" id="input-arquivo" class="form-control" accept=".xlsx, .xls">
+        </div>
+    </div>
+
+    <div id="tela-dashboard" style="display: none;">
+        
+        <header class="topo-header">
+            <div class="container-fluid px-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="titulo-painel"><i class="fas fa-chart-line me-2"></i> PROJETOS JORNADAS 2025</h1></div><span style="color: white;">&nbsp;</span>
+                        <div class="subtitulo-painel">Avaliação de Diárias e Monitoramento Financeiro</div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-light text-primary fw-bold shadow-sm" onclick="gerarPDF()">
+                            <i class="fas fa-file-pdf me-2"></i> EXPORTAR RELATÓRIO
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container-fluid px-5" id="conteudo-principal">
+            
+            <section class="filtro-box">
+                <div class="row g-3">
+                    <div class="col-12"><h6 class="text-primary border-bottom pb-2 mb-3">FILTROS AVANÇADOS</h6></div>
+                    
+                    <div class="col-md-3">
+                        <label class="form-label-custom">Centro / Campus</label>
+                        <select id="filtro-campus" class="form-select form-select-sm" onchange="aplicarFiltros()"><option value="">Todos</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label-custom">Status</label>
+                        <select id="filtro-status" class="form-select form-select-sm" onchange="aplicarFiltros()"><option value="">Todos</option></select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label-custom">Mês</label>
+                        <select id="filtro-mes" class="form-select form-select-sm" onchange="aplicarFiltros()"><option value="">Todos</option></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label-custom">Busca Inteligente</label>
+                        <input type="text" id="filtro-busca" class="form-control form-control-sm" placeholder="Nome, CPF ou Destino..." onkeyup="aplicarFiltros()">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="limparFiltros()">Limpar</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="kpi-card kpi-azul">
+                        <div class="kpi-label">Total Gasto</div>
+                        <div class="kpi-valor" id="kpi-valor">R$ 0,00</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card kpi-laranja">
+                        <div class="kpi-label">Processos</div>
+                        <div class="kpi-valor" id="kpi-qtd">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card kpi-verde">
+                        <div class="kpi-label">Beneficiários</div>
+                        <div class="kpi-valor" id="kpi-benef">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="kpi-card kpi-vermelho">
+                        <div class="kpi-label">Ticket Médio</div>
+                        <div class="kpi-valor" id="kpi-ticket">R$ 0,00</div>
+                    </div>
+                </div>
+            </section>
+
+            <ul class="nav nav-tabs mb-4" id="abasNavegacao" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="btn-tab-1" data-bs-toggle="tab" data-bs-target="#tab-1" type="button" role="tab" aria-controls="tab-1" aria-selected="true">
+                        1. Visão Geral
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="btn-tab-2" data-bs-toggle="tab" data-bs-target="#tab-2" type="button" role="tab" aria-controls="tab-2" aria-selected="false">
+                        2. Evolução Mensal
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="btn-tab-3" data-bs-toggle="tab" data-bs-target="#tab-3" type="button" role="tab" aria-controls="tab-3" aria-selected="false">
+                        3. Status
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="btn-tab-4" data-bs-toggle="tab" data-bs-target="#tab-4" type="button" role="tab" aria-controls="tab-4" aria-selected="false">
+                        4. Detalhe por Centro
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="conteudoAbas">
+                
+                <div class="tab-pane fade show active" id="tab-1" role="tabpanel" aria-labelledby="btn-tab-1">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="chart-card">
+                                <h5 class="chart-title">Resumo Executivo</h5>
+                                <p>Este painel consolida os dados de diárias. Utilize as abas acima para navegar entre Evolução Mensal, Status dos Processos e Detalhamento por Campus.</p>
+                                <hr>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i> Selecione a aba "4. Detalhe por Centro" para ver o ranking de gastos.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-2" role="tabpanel" aria-labelledby="btn-tab-2">
+                    <div class="chart-card">
+                        <h5 class="chart-title">Pagamentos por Mês de Viagem</h5>
+                        <div style="height: 500px; width: 100%;">
+                            <canvas id="grafico-mensal"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-3" role="tabpanel" aria-labelledby="btn-tab-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="chart-card">
+                                <h5 class="chart-title">Valores por Status</h5>
+                                <div style="height: 400px; width: 100%;">
+                                    <canvas id="grafico-status-valor"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="chart-card">
+                                <h5 class="chart-title">Quantidade por Status</h5>
+                                <div style="height: 400px; width: 100%;">
+                                    <canvas id="grafico-status-qtd"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-4" role="tabpanel" aria-labelledby="btn-tab-4">
+                    <div class="chart-card">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5 class="chart-title mb-0">Gastos por Centro / Campus</h5>
+                            <div>
+                                <button class="btn btn-sm btn-outline-primary active" onclick="ordenarCampus('valor', this)">Por Valor</button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="ordenarCampus('nome', this)">Alfabético</button>
+                            </div>
+                        </div>
+                        
+                        <div class="scroll-container">
+                            <div id="container-grafico-campus" style="width: 100%;">
+                                <canvas id="grafico-campus"></canvas>
+                            </div>
+                        </div>
+                        <small class="text-muted mt-2 d-block">Role para baixo para ver todos os centros.</small>
+                    </div>
+                </div>
+
+            </div> </div> </div>
+
+    <script>
+        // --- 1. CONFIGURAÇÕES E ESTADO GLOBAL ---
+        Chart.register(ChartDataLabels);
+        Chart.defaults.font.family = "'Roboto', sans-serif";
+        Chart.defaults.color = '#555';
+
+        const ESTADO = {
+            dadosBrutos: [],
+            dadosFiltrados: [],
+            graficos: {},
+            ordemCampus: 'valor'
+        };
+
+        const MESES_ORDEM = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+        // --- 2. UPLOAD E LEITURA ---
+        document.getElementById('input-arquivo').addEventListener('change', function(e) {
+            const arquivo = e.target.files[0];
+            if (!arquivo) return;
+
+            mostrarLoader(true);
+
+            const leitor = new FileReader();
+            leitor.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Pega primeira aba
+                    const sheetName = workbook.SheetNames[0];
+                    const json = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+                    processarDados(json);
+                } catch (erro) {
+                    alert('Erro ao ler arquivo: ' + erro.message);
+                    mostrarLoader(false);
+                }
+            };
+            leitor.readAsArrayBuffer(arquivo);
+        });
+
+        function processarDados(json) {
+            ESTADO.dadosBrutos = json.map((linha, index) => {
+                // Limpeza Valor
+                let val = linha['Valor'] || 0;
+                if (typeof val === 'string') {
+                    val = parseFloat(val.replace(/[^\d,-]/g, '').replace(',', '.')) || 0;
+                }
+
+                // Limpeza Strings
+                const status = (linha['Status'] || 'Indefinido').trim();
+                const campus = (linha['Centro/campus'] || linha['LOTACAO'] || 'OUTROS').trim().toUpperCase();
+                const mes = (linha['Mês da Viagem'] || 'Indefinido').trim();
+                const fav = (linha['Favorecido '] || linha['Favorecido'] || '').trim();
+                const cpf = (linha['CPF'] || '').toString();
+
+                return {
+                    id: index,
+                    valor: val,
+                    status: status,
+                    campus: campus,
+                    mes: mes,
+                    favorecido: fav,
+                    busca: (fav + ' ' + cpf + ' ' + campus + ' ' + mes).toLowerCase()
+                };
+            });
+
+            inicializarDashboard();
+        }
+
+        // --- 3. INICIALIZAÇÃO ---
+        function inicializarDashboard() {
+            // Popula Filtros
+            const centros = [...new Set(ESTADO.dadosBrutos.map(d => d.campus))].sort();
+            const status = [...new Set(ESTADO.dadosBrutos.map(d => d.status))].sort();
+
+            const selCentro = document.getElementById('filtro-campus');
+            centros.forEach(c => selCentro.add(new Option(c, c)));
+
+            const selStatus = document.getElementById('filtro-status');
+            status.forEach(s => selStatus.add(new Option(s, s)));
+
+            const selMes = document.getElementById('filtro-mes');
+            MESES_ORDEM.forEach(m => selMes.add(new Option(m, m)));
+
+            // Exibe Dashboard
+            document.getElementById('tela-upload').style.display = 'none';
+            document.getElementById('tela-dashboard').style.display = 'block';
+
+            // Garante que as abas funcionem com Fallback
+            ativarAbasManualmente();
+
+            aplicarFiltros();
+            mostrarLoader(false);
+        }
+
+        // --- 4. FUNÇÃO DE FILTRAGEM CENTRAL ---
+        function aplicarFiltros() {
+            const fCampus = document.getElementById('filtro-campus').value;
+            const fStatus = document.getElementById('filtro-status').value;
+            const fMes = document.getElementById('filtro-mes').value;
+            const fBusca = document.getElementById('filtro-busca').value.toLowerCase();
+
+            ESTADO.dadosFiltrados = ESTADO.dadosBrutos.filter(d => {
+                const okCampus = fCampus === "" || d.campus === fCampus;
+                const okStatus = fStatus === "" || d.status === fStatus;
+                const okMes = fMes === "" || d.mes === fMes;
+                const okBusca = fBusca === "" || d.busca.includes(fBusca);
+                return okCampus && okStatus && okMes && okBusca;
+            });
+
+            atualizarKPIs();
+            renderizarTodosGraficos();
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtro-campus').value = "";
+            document.getElementById('filtro-status').value = "";
+            document.getElementById('filtro-mes').value = "";
+            document.getElementById('filtro-busca').value = "";
+            aplicarFiltros();
+        }
+
+        // --- 5. KPIs ---
+        function atualizarKPIs() {
+            const totalVal = ESTADO.dadosFiltrados.reduce((acc, d) => acc + d.valor, 0);
+            const totalQtd = ESTADO.dadosFiltrados.length;
+            const benefs = new Set(ESTADO.dadosFiltrados.map(d => d.favorecido)).size;
+            const ticket = totalQtd ? totalVal / totalQtd : 0;
+
+            document.getElementById('kpi-valor').innerText = formatarMoeda(totalVal);
+            document.getElementById('kpi-qtd').innerText = totalQtd.toLocaleString('pt-BR');
+            document.getElementById('kpi-benef').innerText = benefs.toLocaleString('pt-BR');
+            document.getElementById('kpi-ticket').innerText = formatarMoeda(ticket);
+        }
+
+        // --- 6. GRÁFICOS ---
+        function renderizarTodosGraficos() {
+            renderizarMensal();
+            renderizarStatus();
+            renderizarCampus();
+        }
+
+        // GRÁFICO 1: MENSAL
+        function renderizarMensal() {
+            const ctx = document.getElementById('grafico-mensal').getContext('2d');
+            const dadosMes = {};
+            MESES_ORDEM.forEach(m => dadosMes[m] = 0);
+            
+            ESTADO.dadosFiltrados.forEach(d => {
+                if(dadosMes.hasOwnProperty(d.mes)) dadosMes[d.mes] += d.valor;
+            });
+
+            const valores = MESES_ORDEM.map(m => dadosMes[m]);
+
+            if (ESTADO.graficos.mensal) ESTADO.graficos.mensal.destroy();
+
+            ESTADO.graficos.mensal = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: MESES_ORDEM,
+                    datasets: [{
+                        label: 'Valor Pago',
+                        data: valores,
+                        backgroundColor: '#1976d2',
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { 
+                            beginAtZero: true,
+                            grace: '10%' // Espaço extra no topo para o label não cortar
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: (val) => val > 0 ? formatarCompacto(val) : '',
+                            font: { weight: 'bold' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // GRÁFICO 2: STATUS
+        function renderizarStatus() {
+            const ctxVal = document.getElementById('grafico-status-valor').getContext('2d');
+            const ctxQtd = document.getElementById('grafico-status-qtd').getContext('2d');
+
+            const agg = {};
+            ESTADO.dadosFiltrados.forEach(d => {
+                if(!agg[d.status]) agg[d.status] = { val: 0, qtd: 0 };
+                agg[d.status].val += d.valor;
+                agg[d.status].qtd += 1;
+            });
+
+            const labels = Object.keys(agg);
+            const vals = labels.map(k => agg[k].val);
+            const qtds = labels.map(k => agg[k].qtd);
+
+            // Cores
+            const cores = labels.map(l => {
+                const s = l.toLowerCase();
+                if(s.includes('pago') || s.includes('realiz')) return '#2e7d32';
+                if(s.includes('cancel') || s.includes('devol')) return '#c62828';
+                if(s.includes('indef')) return '#ef6c00';
+                return '#1976d2';
+            });
+
+            if(ESTADO.graficos.statusVal) ESTADO.graficos.statusVal.destroy();
+            if(ESTADO.graficos.statusQtd) ESTADO.graficos.statusQtd.destroy();
+
+            const configPie = (dados, formatter) => ({
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{ data: dados, backgroundColor: cores }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        datalabels: {
+                            color: '#fff',
+                            formatter: (val, ctx) => {
+                                const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+                                const pct = (val/total*100).toFixed(1) + '%';
+                                return pct;
+                            }
+                        }
+                    }
+                }
+            });
+
+            ESTADO.graficos.statusVal = new Chart(ctxVal, configPie(vals));
+            ESTADO.graficos.statusQtd = new Chart(ctxQtd, configPie(qtds));
+        }
+
+        // GRÁFICO 3: CAMPUS (ALTURA DINÂMICA)
+        function ordenarCampus(tipo, btn) {
+            ESTADO.ordemCampus = tipo;
+            // Atualiza botões visualmente
+            if(btn) {
+                const btns = btn.parentNode.querySelectorAll('button');
+                btns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            }
+            renderizarCampus();
+        }
+
+        function renderizarCampus() {
+            const container = document.getElementById('container-grafico-campus');
+            const ctx = document.getElementById('grafico-campus').getContext('2d');
+
+            // Agrupa
+            const agg = {};
+            ESTADO.dadosFiltrados.forEach(d => {
+                if(!agg[d.campus]) agg[d.campus] = 0;
+                agg[d.campus] += d.valor;
+            });
+
+            let arrayDados = Object.keys(agg).map(k => ({ campus: k, valor: agg[k] }));
+
+            // Ordena
+            if(ESTADO.ordemCampus === 'valor') {
+                arrayDados.sort((a,b) => b.valor - a.valor);
+            } else {
+                arrayDados.sort((a,b) => a.campus.localeCompare(b.campus));
+            }
+
+            // CALCULA ALTURA DINÂMICA: 35px por barra
+            const alturaNecessaria = Math.max(500, arrayDados.length * 35);
+            container.style.height = alturaNecessaria + "px";
+
+            const labels = arrayDados.map(d => d.campus);
+            const dados = arrayDados.map(d => d.valor);
+
+            if(ESTADO.graficos.campus) ESTADO.graficos.campus.destroy();
+
+            ESTADO.graficos.campus = new Chart(ctx, {
+                type: 'bar',
+                indexAxis: 'y', // Horizontal
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Gasto',
+                        data: dados,
+                        backgroundColor: '#1565c0',
+                        barPercentage: 0.7,
+                        categoryPercentage: 0.8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    layout: {
+                        padding: { right: 100 } // Muito espaço para o label de texto não cortar
+                    },
+                    scales: {
+                        x: { display: false }, // Remove eixo X
+                        y: { 
+                            ticks: { autoSkip: false, font: {size: 11} },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'right',
+                            color: '#0d47a1',
+                            font: { weight: 'bold' },
+                            formatter: (val) => formatarMoeda(val), // Texto completo R$
+                            clip: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- 7. EXPORTAÇÃO PDF CORRIGIDA (CLONAGEM) ---
+        function gerarPDF() {
+            mostrarLoader(true);
+
+            // 1. Clonar o elemento principal para não afetar a tela do usuário
+            const original = document.getElementById('conteudo-principal');
+            const clone = original.cloneNode(true);
+            
+            // 2. Criar container temporário invisível
+            const containerPDF = document.createElement('div');
+            containerPDF.id = 'pdf-export-container';
+            containerPDF.appendChild(clone);
+            document.body.appendChild(containerPDF);
+
+            // 3. Ajustar o Clone para "Modo Impressão"
+            // Força todas as abas a ficarem visíveis (display block e opacity 1)
+            const abas = clone.querySelectorAll('.tab-pane');
+            abas.forEach(aba => {
+                aba.classList.add('show', 'active');
+                aba.style.display = 'block';
+                aba.style.marginBottom = '40px'; // Espaço entre seções
+            });
+
+            // Remove botões de navegação do clone (não precisa clicar no PDF)
+            const nav = clone.querySelector('.nav-tabs');
+            if(nav) nav.style.display = 'none';
+
+            // Remove scroll do gráfico de campus e deixa ele ocupar altura total
+            const scrollBox = clone.querySelector('.scroll-container');
+            if(scrollBox) {
+                scrollBox.style.overflow = 'visible';
+                scrollBox.style.maxHeight = 'none';
+            }
+
+            // 4. Configurar html2pdf
+            const opt = {
+                margin: 10,
+                filename: 'Relatorio_Jornadas2025.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true }, // Scale 2 melhora qualidade
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            // 5. Gerar e Limpar
+            html2pdf().set(opt).from(clone).save().then(() => {
+                document.body.removeChild(containerPDF); // Remove o clone do DOM
+                mostrarLoader(false);
+            }).catch(err => {
+                console.error(err);
+                alert('Erro ao gerar PDF');
+                mostrarLoader(false);
+            });
+        }
+
+        // --- 8. UTILITÁRIOS ---
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatarCompacto(valor) {
+            if (valor >= 1000000) return (valor / 1000000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' M';
+            if (valor >= 1000) return (valor / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' mil';
+            return valor.toLocaleString('pt-BR');
+        }
+
+        function mostrarLoader(show) {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        }
+
+        // --- 9. FALLBACK PARA ABAS (Se o Bootstrap falhar) ---
+        function ativarAbasManualmente() {
+            const botoes = document.querySelectorAll('#abasNavegacao button');
+            botoes.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 1. Remove active de todos os botões
+                    botoes.forEach(b => b.classList.remove('active'));
+                    // 2. Adiciona active no clicado
+                    this.classList.add('active');
+                    
+                    // 3. Esconde todos os painéis
+                    const paineis = document.querySelectorAll('.tab-pane');
+                    paineis.forEach(p => {
+                        p.classList.remove('show', 'active');
+                    });
+                    
+                    // 4. Mostra o painel alvo
+                    const alvoId = this.getAttribute('data-bs-target');
+                    const alvo = document.querySelector(alvoId);
+                    if(alvo) {
+                        alvo.classList.add('show', 'active');
+                        // Força renderização dos gráficos se estiverem ocultos
+                        Object.values(ESTADO.graficos).forEach(chart => chart.resize());
+                    }
+                });
+            });
+        }
+
+    </script>
+</body>
+</html>
